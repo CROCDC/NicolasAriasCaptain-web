@@ -115,7 +115,8 @@ app/
 ├── data/site.json      # nombres, teléfonos, links: un solo lugar
 ├── models/             # ContactMessage
 ├── repositories/       # acceso a datos, métodos estáticos
-├── services/media.py   # el manifiesto de fotos y sus placeholders
+├── services/media.py   # el manifiesto de fotos, sus placeholders y las copias angostas
+├── services/structured_data.py  # el JSON-LD de la portada (schema.org)
 ├── templates/          # index.html, 404.html, _macros.html
 └── static/
     ├── css/            # critical (inline) + deferred + style (noscript)

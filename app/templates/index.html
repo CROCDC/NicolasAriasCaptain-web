@@ -10,15 +10,21 @@
   <!-- Open Graph / WhatsApp -->
   <meta property="og:type"        content="website" />
   <meta property="og:url"         content="{{ site.url }}/" />
-  <meta property="og:title"       content="{{ site.brand }}" />
+  <meta property="og:title"       content="{{ site.title }}" />
   <meta property="og:description" content="{{ site.description }}" />
   {%- set og = photo('og') %}
   {%- if og and og.available %}
   <meta property="og:image"            content="{{ site.url }}{{ og.url }}" />
   <meta property="og:image:secure_url" content="{{ site.url }}{{ og.url }}" />
-  <meta property="og:image:type"       content="image/jpeg" />
-  <meta property="og:image:width"      content="1200" />
-  <meta property="og:image:height"     content="630" />
+  {#- Read off the file, not typed: the panel can swap this picture for one
+      of another shape, and a card that announces 1200x630 for a portrait
+      photo gets cropped wrong by whoever believes it. #}
+  {%- set og_ext = og.url.split('?')[0].rsplit('.', 1)[-1] | lower %}
+  <meta property="og:image:type"       content="image/{{ 'jpeg' if og_ext == 'jpg' else og_ext }}" />
+  {%- if og.width and og.height %}
+  <meta property="og:image:width"      content="{{ og.width }}" />
+  <meta property="og:image:height"     content="{{ og.height }}" />
+  {%- endif %}
   <meta property="og:image:alt"        content="{{ og.alt }}" />
   {%- endif %}
   <meta property="og:locale"      content="{{ site.locale }}" />
@@ -26,13 +32,13 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card"        content="summary_large_image" />
-  <meta name="twitter:title"       content="{{ site.brand }}" />
+  <meta name="twitter:title"       content="{{ site.title }}" />
   <meta name="twitter:description" content="{{ site.description }}" />
   {%- if og and og.available %}
   <meta name="twitter:image"       content="{{ site.url }}{{ og.url }}" />
   {%- endif %}
 
-  <title>{{ site.brand }}</title>
+  <title>{{ site.title }}</title>
 
   {#- The portada's medallion is the largest paint on a phone. The preload has
       to offer the same candidates as the <img>, or the browser fetches the
@@ -42,6 +48,10 @@
   <link rel="preload" as="image" href="{{ hero.url }}" fetchpriority="high"
         {%- if hero.srcset %} imagesrcset="{{ hero.srcset }}" imagesizes="{{ HERO_SIZES }}"{% endif %} />
   {%- endif %}
+
+  <!-- Who this is and what he offers, for search engines. Built in
+       app/services/structured_data.py from the same data the page shows. -->
+  <script type="application/ld+json">{{ structured_data() | tojson }}</script>
 
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='assets/favicon.svg') }}" />
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/favicon.svg') }}" />

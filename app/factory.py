@@ -183,6 +183,11 @@ def create_app() -> Flask:
     app.jinja_env.globals["photos"] = lambda kind: media.photos(app, kind)
     app.jinja_env.globals["photo"] = lambda slot_id: media.photo(app, slot_id)
 
+    # The schema.org graph in the home page's <head>: built from the same data
+    # and copy the page shows, so it says nothing the page does not.
+    from app.services import structured_data
+    app.jinja_env.globals["structured_data"] = lambda: structured_data.build(app)
+
     # The geometry the emblem motifs are drawn from: the graduated ring, the
     # arc the lettering is set on, the gauge the figures are read off. Computed
     # in Python because trigonometry in a template is unreadable and untestable.
