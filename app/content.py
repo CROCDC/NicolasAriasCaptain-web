@@ -43,10 +43,9 @@ def _photo_fields() -> tuple[TextField, ...]:
     """One image field per declared photograph, defaulting to the shipped file.
 
     A photograph replaced from the panel keeps its width and height — the size
-    is read off the uploaded file — but loses its responsive variants, because
-    those are generated ahead of time by scripts/gen_responsive_images.py and an
-    upload has none. The page stays correct and a little heavier; running that
-    script over the new file puts the variants back.
+    is read off the uploaded file — and gets the same narrower copies as a
+    shipped one: the site writes them next to the upload, in the background, the
+    first time a page shows it (see ``_upload_srcset`` in app/services/media.py).
     """
     with open(_MANIFEST, encoding="utf-8") as handle:
         slots = json.load(handle)

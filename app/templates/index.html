@@ -1,4 +1,4 @@
-{% import "_macros.html" as ui %}{% set SERVICE_SIZES = "(max-width: 640px) 60vw, 213px" %}{% set RAIL_SIZES = "(max-width: 767px) 230px, (max-width: 1133px) 30vw, 340px" %}<!DOCTYPE html>
+{% import "_macros.html" as ui %}{% set HERO_SIZES = "(max-width: 527px) 53vw, 277px" %}{% set SERVICE_SIZES = "(max-width: 640px) 60vw, 213px" %}{% set RAIL_SIZES = "(max-width: 767px) 230px, (max-width: 1133px) 30vw, 340px" %}<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -34,9 +34,13 @@
 
   <title>{{ site.brand }}</title>
 
+  {#- The portada's medallion is the largest paint on a phone. The preload has
+      to offer the same candidates as the <img>, or the browser fetches the
+      full-size file here and the narrow one again for the <img>. #}
   {%- set hero = photo('hero') %}
   {%- if hero and hero.available %}
-  <link rel="preload" as="image" href="{{ hero.url }}" fetchpriority="high" />
+  <link rel="preload" as="image" href="{{ hero.url }}" fetchpriority="high"
+        {%- if hero.srcset %} imagesrcset="{{ hero.srcset }}" imagesizes="{{ HERO_SIZES }}"{% endif %} />
   {%- endif %}
 
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='assets/favicon.svg') }}" />
@@ -139,9 +143,11 @@
   {{ ui.arc_text(t('portada.arco'), id='arc-portada',
                  css_class='portada-arc reveal') }}
 
-  <div class="reveal" style="--delay: .05s">
-    {{ ui.medallion(photo('hero'), 'portada-medallion', loading='eager',
-                sizes='(max-width: 527px) 53vw, 277px') }}
+  {#- Not a .reveal: that starts at opacity 0 and waits for main.js, and this
+      photograph is the page's largest paint — it was holding LCP back by
+      seconds on a phone. The lettering around it still fades in. #}
+  <div>
+    {{ ui.medallion(hero, 'portada-medallion', loading='eager', sizes=HERO_SIZES) }}
   </div>
 
   <h1 class="portada-name reveal" style="--delay: .12s">
@@ -494,7 +500,7 @@
     </p>
   </div>
 
-  <script src="https://nexttech.com.ar/static/js/nexttechFooter.js"></script>
+  <script src="https://nexttech.com.ar/static/js/nexttechFooter.js" defer></script>
   <nexttech-footer source="nicolas-arias-web"></nexttech-footer>
 </footer>
 
